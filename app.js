@@ -1,5 +1,5 @@
 'use strict';
-const E=window.AniEngine,$=id=>document.getElementById(id);
+const E=window.AniEngine,X=window.AniExtensions,$=id=>document.getElementById(id);
 const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};
 const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{message('Device storage is unavailable.')}};
 const node=(tag,t,cls)=>{const n=document.createElement(tag);if(t!==undefined)n.textContent=t;if(cls)n.className=cls;return n};
@@ -18,7 +18,7 @@ function enabled(p){return settings?.[p.providerId]?.enabled??p.providerId==='tm
 function persist(p,m,on,custom=settings[p.providerId]?.custom??false){settings[p.providerId]={manifest:m,enabled:on,custom};write('av2:collections',settings)}
 function all(){return E.catalogue([...active.values()])}
 function groups(items){const g=new Map();for(const x of items){if(!g.has(x.show))g.set(x.show,[]);g.get(x.show).push(x)}return [...g.values()]}
-function showPage(id){if(!['home','browse','saved','sources','detail','player'].includes(id))return;if(currentPage==='player'&&id!=='player')stop();currentPage=id;document.querySelectorAll('main>section').forEach(n=>n.hidden=n.id!==id);document.querySelectorAll('[data-page]').forEach(n=>{if(n.dataset.page===id)n.setAttribute('aria-current','page');else n.removeAttribute('aria-current')});window.scrollTo(0,0)}
+function showPage(id){if(!['home','browse','saved','sources','extensions','detail','player'].includes(id))return;if(currentPage==='player'&&id!=='player')stop();currentPage=id;document.querySelectorAll('main>section').forEach(n=>n.hidden=n.id!==id);document.querySelectorAll('[data-page]').forEach(n=>{if(n.dataset.page===id)n.setAttribute('aria-current','page');else n.removeAttribute('aria-current')});window.scrollTo(0,0)}
 document.querySelectorAll('[data-page]').forEach(n=>n.onclick=()=>showPage(n.dataset.page));
 function save(id){if(saved.has(id))saved.delete(id);else saved.add(id);write('av2:saved',[...saved]);render();if(currentPage==='detail'&&selected)detail(selected)}
 function poster(x){const p=node('div',undefined,'poster '+x.show);p.append(node('span',x.title,'poster-title'),node('small',x.kind==='video'?'OPEN ANIMATION':'ANIME COLLECTION'));return p}
@@ -33,7 +33,7 @@ function render(){
  if(!past.length)recent.append(node('p','Your recently opened titles will appear here.','empty'));
  for(const x of past.slice(0,8)){const b=node('div',undefined,'history-item');b.append(node('strong',x.title),node('small',x.season+(x.kind==='video'&&Number(progress[x.id])>0?' · '+Math.floor(progress[x.id])+'s saved':'')),button('Open',()=>play(x),'accent'));recent.append(b)}
  $('stats').textContent=groups(list).length+' titles · '+list.length+' collections · '+active.size+' sources';
- renderSources();
+ renderSources();renderExtensions();
 }
 function detail(show){const items=all().filter(x=>x.show===show);if(!items.length){showPage('browse');return}selected=show;const x=items[0];$('detailTitle').textContent=x.title;$('description').textContent=x.description;$('detailArt').replaceChildren(poster(x));const root=$('seasons');root.replaceChildren();for(const a of items){const r=node('div',undefined,'episode');const info=node('div');info.append(node('strong',a.season),node('small',a.kind==='playlist'?'Official playlist · episode menu in player':'Open animation · native video'));r.append(info,button('Watch',()=>play(a),'accent'),button(saved.has(a.id)?'Saved ✓':'＋ Save',()=>save(a.id)));root.append(r)}showPage('detail')}
 function remember(){if(current?.kind==='video'&&Number.isFinite(video.currentTime)){progress[current.id]=video.currentTime;write('av2:progress',progress)}}
@@ -55,6 +55,44 @@ $('importForm').onsubmit=e=>{e.preventDefault();try{const raw=$('jsonText').valu
 $('jsonFile').onchange=async()=>{const f=$('jsonFile').files[0];if(!f)return;if(f.size>24000){message('Connector file is too large.');return}try{$('jsonText').value=await f.text();message('JSON ready for validation. Press Import.')}catch{message('Unable to read file.')}};
 $('export').onclick=()=>{const blob=new Blob([JSON.stringify([...active.values()],null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=node('a');a.href=url;a.download='anivault-collection.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 $('query').oninput=()=>{showPage('browse');render()};$('providerFilter').onchange=render;$('sort').onchange=render;$('clearHistory').onclick=()=>{history={};write('av2:history',history);render()};
+
+const extSaved=read('av21:installedExtensions',[]);
+const installed=new Set((Array.isArray(extSaved)?extSaved:[]).filter(id=>X.entries.some(p=>p.extensionId===id)));
+let installing=false;
+function persistExtensions(){write('av21:installedExtensions',[...installed])}
+function extensionStatus(t){$('extensionStatus').textContent=t}
+function renderExtensions(){
+ const root=$('extensionCards');root.replaceChildren();
+ for(const x of X.entries){
+  const p=E.providers.find(p=>p.providerId===x.extensionId),has=installed.has(x.extensionId),on=active.has(x.extensionId);
+  const card=node('article',undefined,'source-card'),head=node('div',undefined,'row spread');
+  head.append(node('h3',x.name),node('span',has?(on?'Enabled':'Disabled'):'Not installed',has&&on?'pill on':'pill'));
+  card.append(head,node('p',p.description,'muted'));
+  const r=node('div',undefined,'row');
+  if(!has){const b=button('Install',()=>installExtension(x),'accent');b.disabled=installing;r.append(b)}
+  else{
+   const toggle=button(on?'Disable':'Enable',()=>{if(on){active.delete(p.providerId);persist(p,manifestFor(p),false);if(current?.providerId===p.providerId){stop();showPage('extensions')}render()}else activate(p,manifestFor(p),true)});
+   const remove=button('Remove',()=>{installed.delete(x.extensionId);persistExtensions();active.delete(p.providerId);delete settings[p.providerId];persist(p,E.defaults(p.providerId),false);if(current?.providerId===p.providerId){stop();showPage('extensions')}extensionStatus(x.name+' removed and source disabled.');render()});
+   toggle.disabled=installing;remove.disabled=installing;r.append(toggle,remove)
+  }
+  r.append(link('Package JSON','./'+x.path),button('Copy link',async()=>{const url='https://moalinanwar-rgb.github.io/Anivault/'+x.path;try{await navigator.clipboard.writeText(url);extensionStatus('Package link copied.')}catch{$('extensionUrl').value=url;extensionStatus('Link placed in the input field.')}}));
+  card.append(r);root.append(card)
+ }
+}
+async function installExtension(x){
+ if(installing)return;installing=true;$('extensionInstall').disabled=true;extensionStatus('Loading reviewed package…');renderExtensions();
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
+ try{
+  const r=await fetch('./'+x.path,{credentials:'same-origin',redirect:'error',cache:'no-cache',signal:controller.signal});
+  if(!r.ok)throw Error('HTTP '+r.status);
+  const manifest=X.validate(await r.json(),x.extensionId),p=E.providers.find(p=>p.providerId===x.extensionId);
+  installed.add(x.extensionId);persistExtensions();activate(p,manifest,true);
+  $('extensionUrl').value='';extensionStatus(x.name+' installed · '+manifest.catalogue.length+' approved entries. Open Explore to watch.');
+ }catch(e){extensionStatus('Install failed: '+e.message)}
+ finally{clearTimeout(timer);installing=false;$('extensionInstall').disabled=false;renderExtensions()}
+}
+$('extensionForm').onsubmit=e=>{e.preventDefault();try{installExtension(X.findLink($('extensionUrl').value))}catch(err){extensionStatus(err.message)}};
+
 for(const p of E.providers){const opt=node('option',p.displayName);opt.value=p.providerId;$('providerFilter').append(opt);if(enabled(p))active.set(p.providerId,manifestFor(p))}
 render();for(const p of E.providers)if(active.has(p.providerId)&&!settings[p.providerId]?.custom)refresh(p);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
