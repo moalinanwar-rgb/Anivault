@@ -1,7 +1,9 @@
-# AniVault 3.0 Mobile — GitHub Pages
+# AniVault 3.2 — HTTP-only Mobile Edition
 
-Open the project Pages URL in Safari, then Share > Add to Home Screen. No laptop server is required when Pages is enabled. This static adaptation of the iPhone Streaming Edition uses the repository's existing app icons and a reduced-resolution copy of the original Orbital demo. It retains the old files in Git history; the 2.2 saved data uses different storage keys and is not automatically migrated.
+Safari on iPhone: open the GitHub Pages URL, then Share > Add to Home Screen. Look for BUILD 3.2. No laptop is necessary after deployment.
 
-Supports local watchlist, history, progress, catalogue import/export, authorised age-appropriate HTTP JSON feeds and compatible Stremio/Nuvio-style catalogue/meta/direct video add-ons. External sources must support browser CORS and use compatible HTTPS MP4/M4V/HLS. Content flags are filtered where present; licensing and age suitability cannot be independently verified by the app. No torrents, DRM bypass, proxy headers, executable scripts, APK runtime or stream-only add-ons. Hayase, Animetail, AnymeX and Seanime remain manifest/index inspection only. No external providers bundled.
+Focus: authorised, age-appropriate Stremio/Nuvio HTTP catalogue add-ons, direct MP4/M4V/HLS and compatible JSON feeds. Native scripts, torrent/P2P, magnet links, APKs, proxy headers and DRM bypass are unsupported. The metadata-only extension inspector is removed from the active interface; previous local data is retained. Seanime's runtime is deferred. Existing content and browser access restrictions remain.
 
-Test the local demo from Extensions > Install demo, then Explore. Demo URLs are repository-relative. No physical iPhone testing has been performed.
+In Extensions, use Test HLS (Apple Developer's public Bip Bop example) or Test MP4 (original bundled video) to check player functionality independently. The actual remote provider, browser playback and GitHub Pages deployment are not guaranteed by unit tests. The new player includes episode request invalidation, duplicate stream removal, retry, fullscreen, native media error messages, validated progress and versioned cache assets.
+
+Apple sample documentation: https://developer.apple.com/streaming/examples/

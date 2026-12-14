@@ -2,8 +2,8 @@
 const str=x=>typeof x==='string'?x.slice(0,500):'';
 const array=x=>Array.isArray(x)?x:[];
 const allowed=x=>x&&typeof x==='object'&&!x.adult&&!x.nsfw&&!x.isAdult&&!x.is_adult&&!x.explicit;
-function endpoint(url){const u=new URL(url,location.href);if(u.username||u.password||!(u.protocol==='https:'||u.origin===location.origin))throw Error('Use an HTTPS URL or an endpoint on this local AniVault server.');return u;}
-function media(url,base){try{const u=new URL(url,base);if(torrentMarker({url:u.href})||u.username||u.password||!(u.protocol==='https:'||u.origin===location.origin)||!/\.(mp4|m4v|m3u8)$/i.test(u.pathname))return null;return u.href}catch{return null}}
+function endpoint(url){const u=new URL(url,location.href);if(u.username||u.password||!(u.protocol==='https:'||(u.protocol==='http:'&&u.origin===location.origin)))throw Error('Use an HTTPS URL or an endpoint on this local AniVault server.');return u;}
+function media(url,base){try{const u=new URL(url,base);if(torrentMarker({url:u.href})||u.username||u.password||!(u.protocol==='https:'||(u.protocol==='http:'&&u.origin===location.origin))||!/\.(mp4|m4v|m3u8)$/i.test(u.pathname))return null;return u.href}catch{return null}}
 async function json(url){const u=endpoint(url);const r=await fetch(u.href,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('Source returned HTTP '+r.status);const t=await r.text();if(t.length>2e6)throw Error('Response exceeds 2 MB.');return JSON.parse(t)}
 function resources(m,name,type,id){return array(m.resources).some(r=>typeof r==='string'?r===name:r?.name===name&&(!r.types?.length||r.types.includes(type))&&(!r.idPrefixes?.length||r.idPrefixes.some(p=>id.startsWith(p))))}
 function route(base,r,type,id){return new URL([r,type,id].map(encodeURIComponent).join('/')+'.json',base).href}
@@ -17,7 +17,7 @@ function torrentMarker(x) {
 }
 function classifyStreams(xs,base){
  const choices=[],counts={torrent:0,unavailable:0,format:0,restricted:0,headers:0};
- const raw=array(xs);
+ const raw=array(xs),seen=new Set();
  for(const s of raw.slice(0,100)){
   if(torrentMarker(s)){counts.torrent++;continue}
   if(!allowed(s)){counts.restricted++;continue}
@@ -26,7 +26,7 @@ function classifyStreams(xs,base){
   if(typeof s.url!=='string'){counts.unavailable++;continue}
   const url=media(s.url,base);
   if(!url){counts.format++;continue}
-  choices.push({name:str(s.name??s.title)||'Video',url});
+  if(seen.has(url))continue;seen.add(url);choices.push({name:str(s.name??s.title)||'Video',url});
  }
  return {choices,counts,total:raw.length,inspected:Math.min(raw.length,100)};
 }
