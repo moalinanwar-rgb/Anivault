@@ -1,0 +1,22 @@
+{
+  "id": "pokemon",
+  "name": "Official Pokémon TV",
+  "episodes": [
+    {
+      "id": "pokemon-s1e1",
+      "title": "Pokémon",
+      "episode": "Season 1 · Episode 1 — I Choose You!",
+      "officialUrl": "https://www.youtube.com/watch?v=z3hMX65Khtg",
+      "credit": "Official Pokémon TV YouTube channel",
+      "age": 7
+    },
+    {
+      "id": "pokemon-s6e1",
+      "title": "Pokémon",
+      "episode": "Season 6 · Episode 1 — Get the Show on the Road",
+      "officialUrl": "https://www.youtube.com/watch?v=zwDm6zeCw9w",
+      "credit": "Official Pokémon TV YouTube channel",
+      "age": 7
+    }
+  ]
+}
