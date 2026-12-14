@@ -14,3 +14,6 @@ Both use schemaVersion 1, providerId, displayName, adapter, and catalogue (an ar
 ## Playback and limits
 
 Official YouTube controls handle episode navigation, captions, quality and availability. AniVault records which collection was opened, not exact progress inside YouTube. Direct video saves playback time and supports native browser controls and speed selection. Offline cache stores the app shell and manifests, not streaming media. Regional restrictions and browser codec compatibility still apply. This static site requires no API secrets or backend.
+
+## Extension manager (2.1)
+The Extensions tab installs reviewed AniVault packages by exact registered link. Packages contain an extension ID and a validated connector manifest, not executable code. Installation loads the bundled same-origin package, enables its catalogue, and records the installation locally. Disable preserves the selection; removal resets it and disables the source. The original Sources controls share the same provider state. This is not Mangayomi runtime compatibility: its script extensions and indexes are unsupported.
