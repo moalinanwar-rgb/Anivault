@@ -1,0 +1,13 @@
+{
+  "format": "anivault-extension-v1",
+  "extensionId": "commons-open",
+  "connector": {
+    "schemaVersion": 1,
+    "providerId": "commons-open",
+    "displayName": "Wikimedia Commons",
+    "adapter": "reviewed-commons-video",
+    "catalogue": [
+      "caminandes-3"
+    ]
+  }
+}
