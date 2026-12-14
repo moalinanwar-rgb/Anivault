@@ -1,12 +1,11 @@
 {
-  "name": "AnimeVault",
-  "short_name": "AnimeVault",
-  "id": "./",
-  "start_url": "./index.html",
+  "name": "AniVault 3.0 Mobile",
+  "short_name": "AniVault",
+  "start_url": "./index.html#home",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#101019",
-  "theme_color": "#101019",
+  "background_color": "#100e17",
+  "theme_color": "#100e17",
   "icons": [
     {
       "src": "icons/icon-192.png",

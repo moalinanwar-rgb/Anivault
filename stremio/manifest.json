@@ -1,0 +1,1 @@
+{"id":"org.anivault.originals","version":"1.0.0","name":"AniVault Stremio Demo","description":"Original animation, Stremio-style protocol demonstration","types":["series"],"resources":["catalog","meta","stream"],"catalogs":[{"type":"series","id":"originals","name":"Originals"}]}
