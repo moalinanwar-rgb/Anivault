@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "providerId": "tms-official",
+  "displayName": "Anime! on TMS",
+  "adapter": "reviewed-youtube-playlists",
+  "catalogue": [
+    "tms-monster-1",
+    "tms-monster-2",
+    "tms-monster-3",
+    "tms-sonic-1",
+    "tms-sonic-2",
+    "tms-sonic-3",
+    "tms-hound-1"
+  ]
+}
