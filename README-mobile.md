@@ -1,6 +1,6 @@
-# AniVault 3.5 — HTTP-only Mobile Edition
+# AniVault 3.6 — HTTP-only Mobile Edition
 
-Safari on iPhone: open the GitHub Pages URL, then Share > Add to Home Screen. Look for BUILD 3.5. No laptop is necessary after deployment.
+Safari on iPhone: open the GitHub Pages URL, then Share > Add to Home Screen. Look for BUILD 3.6. No laptop is necessary after deployment.
 
 Focus: authorised, age-appropriate Stremio/Nuvio HTTP catalogue add-ons, direct MP4/M4V/HLS and compatible JSON feeds. Native scripts, torrent/P2P, magnet links, APKs, proxy headers and DRM bypass are unsupported. The metadata-only extension inspector is removed from the active interface; previous local data is retained. A restricted Seanime online-provider adapter supports reviewed, compiled-in modules only. Existing content and browser access restrictions remain.
 
@@ -19,3 +19,7 @@ Sources > Sync latest database reads the current cedya77 anime-offline-database 
 ## Marketplace scan
 
 Extensions > Seanime Marketplace > Scan marketplace reads the Bas1874 Main.json index as data, classifies extension types and reports counts. The scanner does not fetch extension payloads, list download links, execute code or install external providers. An uploaded JSON file can be scanned instead if the online request fails. The reviewed Seanime test and previous HTTP playback remain unchanged. Native Seanime runtime compatibility is not implemented.
+
+## Reviewed open-animation provider
+
+Extensions > Install open animation adds Big Buck Bunny via the compiled-in Seanime-style provider methods. No marketplace code is downloaded or executed. Credits: © 2008 Blender Foundation / www.bigbuckbunny.org, CC BY 3.0 (https://peach.blender.org/about/). MP4 conversion documented by Adafruit (https://learn.adafruit.com/adafruit-2-2-pitft-hat-320-240-primary-display-for-raspberry-pi/playing-videos). Remote HTTPS availability and physical Safari playback have not been tested. Marketplace execution remains unsupported; torrent and P2P playback remain disabled.

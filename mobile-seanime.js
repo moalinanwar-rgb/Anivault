@@ -18,6 +18,20 @@
    }
  }
  providers.set('av-reviewed-hls',Object.freeze(new Provider()));
+ class OpenAnimationProvider {
+ getSettings(){return {episodeServers:['open-film-mp4'],supportsDub:false}}
+ async search(opts){
+  if(opts?.media?.isAdult||opts?.dub)return [];
+  const title='Big Buck Bunny',q=String(opts?.query??'').trim().toLowerCase();
+  return !q||title.toLowerCase().includes(q)?[{id:'big-buck-bunny',title,subOrDub:'sub'}]:[];
+ }
+ async findEpisodes(id){return id==='big-buck-bunny'?[{id:'bbb-film',number:1,title:'Full short film'}]:[]}
+ async findEpisodeServer(ep,server){
+  if(ep?.id!=='bbb-film'||server!=='open-film-mp4')throw Error('Unknown episode or server.');
+  return {server,headers:{},videoSources:[{url:'https://adafruit-download.s3.amazonaws.com/bigbuckbunny320p.mp4',type:'mp4',quality:'320p',label:'Open-licensed MP4',subtitles:[]}]};
+ }
+}
+ providers.set('av-reviewed-open-animation',Object.freeze(new OpenAnimationProvider()));
  const arr=x=>Array.isArray(x)?x:[];
  const label=(x,f='')=>typeof x==='string'&&x.trim()?x.slice(0,300):f;
  function get(id){const p=providers.get(id);if(!p)throw Error('This provider is not in AniVault’s reviewed registry. Remote scripts are not executed.');return p}
@@ -37,10 +51,10 @@
    const p=get(id),settings=p.getSettings();
    const matches=await p.search({query:'',dub:false,media:{id:0,synonyms:[],isAdult:false}});
    const items=arr(matches).filter(x=>x&&typeof x.id==='string'&&typeof x.title==='string'&&!x.isAdult&&!x.adult&&!x.nsfw).slice(0,100).map(x=>({
-     title:label(x.title),description:'Reviewed provider example using a public developer test video.',season:'Seanime provider',remoteId:x.id,provider:id,base,mode:'seanime',playable:true
+     title:label(x.title),description:id==='av-reviewed-open-animation'?'© 2008 Blender Foundation / www.bigbuckbunny.org. Creative Commons Attribution 3.0. MP4 conversion hosted by Adafruit.':'Reviewed provider example using a public developer test video.',season:'Seanime provider',remoteId:x.id,provider:id,base,mode:'seanime',playable:true
    }));
    if(!arr(settings.episodeServers).length||!items.length)throw Error('No supported provider content.');
-   return {name:'Seanime — reviewed HLS test',items};
+   return {name:id==='av-reviewed-open-animation'?'Open animation — reviewed provider':'Seanime — reviewed HLS test',items};
  }
  async function episodes(x){
    const p=get(x.provider);
