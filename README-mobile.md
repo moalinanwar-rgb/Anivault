@@ -1,6 +1,6 @@
-# AniVault 3.4 — HTTP-only Mobile Edition
+# AniVault 3.5 — HTTP-only Mobile Edition
 
-Safari on iPhone: open the GitHub Pages URL, then Share > Add to Home Screen. Look for BUILD 3.2. No laptop is necessary after deployment.
+Safari on iPhone: open the GitHub Pages URL, then Share > Add to Home Screen. Look for BUILD 3.5. No laptop is necessary after deployment.
 
 Focus: authorised, age-appropriate Stremio/Nuvio HTTP catalogue add-ons, direct MP4/M4V/HLS and compatible JSON feeds. Native scripts, torrent/P2P, magnet links, APKs, proxy headers and DRM bypass are unsupported. The metadata-only extension inspector is removed from the active interface; previous local data is retained. A restricted Seanime online-provider adapter supports reviewed, compiled-in modules only. Existing content and browser access restrictions remain.
 
@@ -15,3 +15,7 @@ Based on the documented online-provider method contract (getSettings, search, fi
 ## Anime metadata database
 
 Sources > Sync latest database reads the current cedya77 anime-offline-database JSONL release in chunks. If the release download is blocked by browser CORS, import the uncompressed JSONL file locally. It enriches existing titles only, using unique exact normalized title matches; duplicate titles are omitted. It stores matching metadata locally, not the entire database, and never uses IDs to resolve streams. Rerun sync after adding titles. Adult/explicit flags and tags are excluded where available. This is not a complete content-rating system. Data attribution: cedya77 (https://github.com/cedya77/anime-offline-database) and manami-project (https://github.com/manami-project/anime-offline-database), ODbL 1.0 / DbCL 1.0: https://github.com/cedya77/anime-offline-database/blob/main/LICENSE. The upstream dataset is not redistributed in this repository. Playback engine is unchanged.
+
+## Marketplace scan
+
+Extensions > Seanime Marketplace > Scan marketplace reads the Bas1874 Main.json index as data, classifies extension types and reports counts. The scanner does not fetch extension payloads, list download links, execute code or install external providers. An uploaded JSON file can be scanned instead if the online request fails. The reviewed Seanime test and previous HTTP playback remain unchanged. Native Seanime runtime compatibility is not implemented.
