@@ -1,6 +1,6 @@
 # AniVault 4.0 — HTTP-only Mobile Edition
 
-Safari on iPhone: open the GitHub Pages URL, then Share > Add to Home Screen. Look for BUILD 4.1. No laptop is necessary after deployment.
+Safari on iPhone: open the GitHub Pages URL, then Share > Add to Home Screen. Look for BUILD 4.2. No laptop is necessary after deployment.
 
 Focus: authorised, age-appropriate Stremio/Nuvio HTTP catalogue add-ons, direct MP4/M4V/HLS and compatible JSON feeds. Native scripts, torrent/P2P, magnet links, APKs, proxy headers and DRM bypass are unsupported. The metadata-only extension inspector is removed from the active interface; previous local data is retained. A restricted Seanime online-provider adapter supports reviewed, compiled-in modules only. Existing content and browser access restrictions remain.
 
@@ -43,3 +43,7 @@ Home, Browse, Library and Manage are the four tabs. Sources and Extensions are u
 ## 4.1 reviewed provider wrapper
 
 The installer and the Mangayomi-style adapter use the same bundled registry. It contains the existing Orbital original and the previously reviewed CC BY 3.0 Big Buck Bunny MP4. Select a reviewed provider in Manage > Extensions, then Check & add. Pending URLs can be rechecked after an approved registry update. Unreviewed URLs are never fetched or executed. No native Mangayomi runtime or arbitrary external JavaScript loader is included. No third-party anime source was approved. Tests cover the registry and bundled provider methods; live iPhone playback is not verified.
+
+## 4.2 Personal Media
+
+Home > Local Media or Library > Local Media selects a downloaded MP4, M4V or MOV through the iPhone file picker. Uses a local object URL and native video controls without uploading, transcoding or copying the media into browser storage. Actual resolution is displayed after metadata loads. Up to 100 local resume positions keyed by filename, size and modification timestamp are saved on the device. Select the same file again to resume. Closing or leaving the player releases the object URL. Codec compatibility and physical iPhone playback are not verified. No automatic iCloud sync or permanent file access; select each video manually. Offline use requires the app shell to have cached successfully and the video to be downloaded. Existing source and provider restrictions remain unchanged.
