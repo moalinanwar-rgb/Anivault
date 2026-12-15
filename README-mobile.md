@@ -1,6 +1,6 @@
-# AniVault 3.9 — HTTP-only Mobile Edition
+# AniVault 4.0 — HTTP-only Mobile Edition
 
-Safari on iPhone: open the GitHub Pages URL, then Share > Add to Home Screen. Look for BUILD 3.9. No laptop is necessary after deployment.
+Safari on iPhone: open the GitHub Pages URL, then Share > Add to Home Screen. Look for BUILD 4.0. No laptop is necessary after deployment.
 
 Focus: authorised, age-appropriate Stremio/Nuvio HTTP catalogue add-ons, direct MP4/M4V/HLS and compatible JSON feeds. Native scripts, torrent/P2P, magnet links, APKs, proxy headers and DRM bypass are unsupported. The metadata-only extension inspector is removed from the active interface; previous local data is retained. A restricted Seanime online-provider adapter supports reviewed, compiled-in modules only. Existing content and browser access restrictions remain.
 
@@ -35,3 +35,7 @@ Series must expose real episode IDs in supported metadata; a missing episode lis
 ## Mangayomi method adapter
 
 Extensions > Install original provider adds AniVault's bundled Orbital video via reviewed implementations of the documented getPopular, search, getDetail and getVideoList methods. No third-party code is executed. External repository providers are not installed. Uses the existing stream classifier and native video player. Tests exercise the adapter with a mock stream classifier; real Safari playback and live deployment are not verified. No additional network dependencies. Torrent/P2P blocking is unchanged.
+
+## 4.0 library-first navigation
+
+Home, Browse, Library and Manage are the four tabs. Sources and Extensions are under Manage. Local storage keys and provider engines are unchanged. Manage > Extensions > Add a provider accepts individual HTTPS URLs. The exact built-in Orbital descriptor URL maps to compiled code. Unknown URLs enter a local-only review queue, are not fetched or executed, and are not automatically approved or submitted to a reviewer. No external provider is approved. Generated letter-based cover tiles are used rather than remote artwork. Registry logic and wiring checks are not browser or deployment tests.

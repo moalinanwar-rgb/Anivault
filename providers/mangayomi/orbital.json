@@ -1,0 +1,7 @@
+{
+  "id": "av-reviewed-orbital",
+  "name": "AniVault original animation",
+  "type": "reviewed-mangayomi-provider",
+  "version": "1.0.0",
+  "description": "Built-in provider descriptor. No executable code."
+}
