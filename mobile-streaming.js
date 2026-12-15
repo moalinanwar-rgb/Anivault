@@ -7,7 +7,67 @@ function media(url,base){try{const u=new URL(url,base);if(torrentMarker({url:u.h
 async function json(url){const u=endpoint(url);const r=await fetch(u.href,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('Source returned HTTP '+r.status);const t=await r.text();if(t.length>2e6)throw Error('Response exceeds 2 MB.');return JSON.parse(t)}
 function resources(m,name,type,id){return array(m.resources).some(r=>typeof r==='string'?r===name:r?.name===name&&(!r.types?.length||r.types.includes(type))&&(!r.idPrefixes?.length||r.idPrefixes.some(p=>id.startsWith(p))))}
 function route(base,r,type,id){return new URL([r,type,id].map(encodeURIComponent).join('/')+'.json',base).href}
-async function addon(url){const u=endpoint(url);if(!u.pathname.endsWith('/manifest.json')||u.search||u.hash)throw Error('Expected a manifest.json endpoint without query or fragment.');const m=await json(u.href);if(!allowed(m)||typeof m.id!=='string'||!Array.isArray(m.resources)||!Array.isArray(m.catalogs))throw Error('Not a supported catalogue add-on.');const base=new URL('./',u).href;let entries=[];for(const c of m.catalogs.slice(0,12)){if(!['series','movie'].includes(c.type)||typeof c.id!=='string'||array(c.extra).some(x=>x.isRequired))continue;const data=await json(route(base,'catalog',c.type,c.id));for(const x of array(data.metas).slice(0,200)){if(!allowed(x)||typeof x.id!=='string'||typeof(x.name??x.title)!=='string')continue;const type=x.type??c.type;if(!['series','movie'].includes(type)||!resources(m,'stream',type,x.id)&&!resources(m,'meta',type,x.id))continue;if(entries.some(z=>z.remoteId===x.id&&z.mediaType===type))continue;entries.push({title:str(x.name??x.title),description:str(x.description),season:'Add-on catalogue',remoteId:x.id,mediaType:type,base,manifest:m,playable:true,mode:'addon'});if(entries.length>=300)break}if(entries.length>=300)break}if(!entries.length)throw Error('No supported catalogue titles. Stream-only add-ons and required catalogue filters are not supported.');return {name:str(m.name)||'HTTP add-on',items:entries}}
+const filters=(function catalogueTools(){
+ const restricted=x=>typeof x==='string'&&/\b(?:hentai|porn\w*|nsfw|adult only|explicit sexual|erotica|18\+)\b/i.test(x);
+ function specs(c){
+  const out=[],seen=new Set();
+  for(const p of Array.isArray(c?.extra)?c.extra:[]){
+   if(!p||typeof p.name!=='string'||!/^[a-zA-Z][a-zA-Z0-9_-]{0,39}$/.test(p.name)||seen.has(p.name))continue;
+   seen.add(p.name);
+   const options=(Array.isArray(p.options)?p.options:[]).filter(x=>typeof x==='string'&&x.length<=160&&!restricted(x)).slice(0,100);
+   out.push({name:p.name,required:p.isRequired===true,options,supported:['search','genre','skip'].includes(p.name)||options.length>0});
+   if(out.length>=15)break;
+  }
+  return out;
+ }
+ function values(c,input){
+  const result=Object.create(null);
+  for(const p of specs(c)){
+   let v=String(Object.prototype.hasOwnProperty.call(input,p.name)?input[p.name]:'').trim();
+   if(p.name==='skip'&&!v&&p.required)v='0';
+   if(!p.supported){if(p.required)throw Error('Unsupported required filter: '+p.name);continue}
+   if(!v){if(p.required)throw Error('Enter '+p.name+' first.');continue}
+   if(v.length>160||restricted(v))throw Error('Unsupported filter value.');
+   if(p.name==='skip'&&(!/^\d+$/.test(v)||Number(v)>10000))throw Error('Invalid page offset.');
+   if(p.options.length&&!p.options.includes(v))throw Error('Select a declared option for '+p.name+'.');
+   result[p.name]=v;
+  }
+  return result;
+ }
+ function suffix(c,input){return Object.entries(values(c,input)).map(([k,v])=>encodeURIComponent(k)+'='+encodeURIComponent(v)).join('&')}
+ return {specs,values,suffix};
+})();
+function catalogues(m){return array(m.catalogs).filter(c=>allowed(c)&&['series','movie'].includes(c.type)&&typeof c.id==='string'&&c.id.length<=160&&!['.','..'].includes(c.id)).slice(0,12)}
+async function catalogPage(source,c,input={}){
+ const selected=catalogues(source.manifest).find(v=>v.id===c.id&&v.type===c.type);
+ if(!selected)throw Error('Unknown catalogue.');
+ const suffix=filters.suffix(selected,input),base=source.base,m=source.manifest;
+ const path=[ 'catalog',selected.type,selected.id].map(encodeURIComponent).join('/')+(suffix?'/'+suffix:'')+'.json';
+ const data=await json(new URL(path,base).href);
+ if(!Array.isArray(data.metas))throw Error('Catalogue returned no metas array.');
+ const entries=[],seen=new Set();
+ for(const x of data.metas.slice(0,200)){
+  if(!allowed(x)||torrentMarker(x)||typeof x.id!=='string'||typeof(x.name??x.title)!=='string')continue;
+  const type=x.type??selected.type;
+  if(!['series','movie'].includes(type)||!resources(m,'stream',type,x.id)&&!resources(m,'meta',type,x.id))continue;
+  const key=type+':'+x.id;if(seen.has(key))continue;seen.add(key);
+  entries.push({title:str(x.name??x.title),description:str(x.description),season:'Add-on catalogue',remoteId:x.id,mediaType:type,base,manifest:m,playable:true,mode:'addon'});
+ }
+ return {items:entries,rawCount:data.metas.length};
+}
+async function addon(url){
+ const u=endpoint(url);if(!u.pathname.endsWith('/manifest.json')||u.search||u.hash)throw Error('Expected a manifest.json endpoint without query or fragment.');
+ const m=await json(u.href);
+ if(!allowed(m)||typeof m.id!=='string'||!Array.isArray(m.resources)||!Array.isArray(m.catalogs))throw Error('Not a supported catalogue add-on.');
+ const source={base:new URL('./',u).href,manifest:m},cats=catalogues(m),entries=[],errors=[];
+ if(!cats.length)throw Error('No supported movie or series catalogues. Stream-only add-ons are not supported.');
+ for(const c of cats){
+  if(filters.specs(c).some(p=>p.required&&p.name!=='skip'))continue;
+  try{const page=await catalogPage(source,c);for(const x of page.items){if(!entries.some(v=>v.remoteId===x.remoteId&&v.mediaType===x.mediaType)&&entries.length<300)entries.push(x)}}catch(err){errors.push(err.message)}
+ }
+ return {name:str(m.name)||'HTTP add-on',items:entries,catalogSource:source,notice:errors.length?'Some initial catalogue requests failed. Try a catalogue search.':''};
+}
+
 function torrentMarker(x) {
  if(!x||typeof x!=='object')return false;
  const keys=['infoHash','info_hash','magnet','magnetUri','magnetURI','torrent','torrentUrl','torrentHash','fileIdx','fileIndex','trackers'];
@@ -46,5 +106,5 @@ async function episodes(x){if(!resources(x.manifest,'meta',x.mediaType,x.remoteI
 async function resolveDetailed(x,ep){const inline=ep.streamReport||{choices:[],counts:{torrent:0,unavailable:0,format:0,restricted:0,headers:0},total:0,inspected:0};if(inline.choices.length)return inline;if(!resources(x.manifest,'stream',x.mediaType,ep.id))return inline;const d=await json(route(x.base,'stream',x.mediaType,ep.id));const remote=classifyStreams(d.streams,x.base);if(!remote.total)return inline;return remote}
 async function resolve(x,ep){return (await resolveDetailed(x,ep)).choices}
 function feed(raw,base){const xs=Array.isArray(raw)?raw:raw?.items??raw?.results??raw?.data?.results;if(!Array.isArray(xs))throw Error('Expected an items or results array.');const out=[];for(const x of xs.slice(0,300)){if(!allowed(x)||torrentMarker(x)||typeof(x.title??x.name)!=='string')continue;const parts=array(x.episodes).length?x.episodes:[x];for(const p of parts.slice(0,100)){if(!allowed(p)||torrentMarker(p))continue;const url=typeof(p.url??p.videoUrl??p.streamUrl)==='string'?media(p.url??p.videoUrl??p.streamUrl,base):null;if(!url)continue;out.push({title:str(x.title??x.name),description:str(x.description),season:str(p.title===x.title?x.season:p.title??x.season)||'Video',url,playable:true,mode:'direct'});if(out.length>=500)return out}}return out}
-root.VaultStreaming={endpoint,media,json,addon,episodes,resolve,resolveDetailed,diagnostic,feed,streams,classifyStreams};
+root.VaultStreaming={endpoint,media,json,addon,episodes,resolve,resolveDetailed,diagnostic,feed,streams,classifyStreams,catalogues,catalogPage,filterSpecs:filters.specs};
 })(globalThis);

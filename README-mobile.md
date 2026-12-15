@@ -1,6 +1,6 @@
-# AniVault 3.6 — HTTP-only Mobile Edition
+# AniVault 3.7 — HTTP-only Mobile Edition
 
-Safari on iPhone: open the GitHub Pages URL, then Share > Add to Home Screen. Look for BUILD 3.6. No laptop is necessary after deployment.
+Safari on iPhone: open the GitHub Pages URL, then Share > Add to Home Screen. Look for BUILD 3.7. No laptop is necessary after deployment.
 
 Focus: authorised, age-appropriate Stremio/Nuvio HTTP catalogue add-ons, direct MP4/M4V/HLS and compatible JSON feeds. Native scripts, torrent/P2P, magnet links, APKs, proxy headers and DRM bypass are unsupported. The metadata-only extension inspector is removed from the active interface; previous local data is retained. A restricted Seanime online-provider adapter supports reviewed, compiled-in modules only. Existing content and browser access restrictions remain.
 
@@ -23,3 +23,7 @@ Extensions > Seanime Marketplace > Scan marketplace reads the Bas1874 Main.json 
 ## Reviewed open-animation provider
 
 Extensions > Install open animation adds Big Buck Bunny via the compiled-in Seanime-style provider methods. No marketplace code is downloaded or executed. Credits: © 2008 Blender Foundation / www.bigbuckbunny.org, CC BY 3.0 (https://peach.blender.org/about/). MP4 conversion documented by Adafruit (https://learn.adafruit.com/adafruit-2-2-pitft-hat-320-240-primary-display-for-raspberry-pi/playing-videos). Remote HTTPS availability and physical Safari playback have not been tested. Marketplace execution remains unsupported; torrent and P2P playback remain disabled.
+
+## Remote catalogue filters
+
+Compatible authorised HTTP catalogue add-ons can connect even when initial titles require filters. Explore > Remote catalogue lets you select a source and catalogue, enter declared search/genre filters, choose custom enumerated options, and page with skip in increments of 100. Required unsupported free-text custom parameters are rejected. Stream-only add-ons remain unsupported. Existing direct HTTP media and torrent checks are unchanged. Reconnect older add-ons to store their catalogue configuration. Up to 600 entries per source are stored locally. Protocol reference: https://github.com/Stremio/stremio-addon-sdk/blob/master/docs/protocol.md . Live providers and iPhone UI not tested.
