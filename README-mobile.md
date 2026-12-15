@@ -1,6 +1,6 @@
-# AniVault 3.7 — HTTP-only Mobile Edition
+# AniVault 3.8 — HTTP-only Mobile Edition
 
-Safari on iPhone: open the GitHub Pages URL, then Share > Add to Home Screen. Look for BUILD 3.7. No laptop is necessary after deployment.
+Safari on iPhone: open the GitHub Pages URL, then Share > Add to Home Screen. Look for BUILD 3.8. No laptop is necessary after deployment.
 
 Focus: authorised, age-appropriate Stremio/Nuvio HTTP catalogue add-ons, direct MP4/M4V/HLS and compatible JSON feeds. Native scripts, torrent/P2P, magnet links, APKs, proxy headers and DRM bypass are unsupported. The metadata-only extension inspector is removed from the active interface; previous local data is retained. A restricted Seanime online-provider adapter supports reviewed, compiled-in modules only. Existing content and browser access restrictions remain.
 
@@ -27,3 +27,7 @@ Extensions > Install open animation adds Big Buck Bunny via the compiled-in Sean
 ## Remote catalogue filters
 
 Compatible authorised HTTP catalogue add-ons can connect even when initial titles require filters. Explore > Remote catalogue lets you select a source and catalogue, enter declared search/genre filters, choose custom enumerated options, and page with skip in increments of 100. Required unsupported free-text custom parameters are rejected. Stream-only add-ons remain unsupported. Existing direct HTTP media and torrent checks are unchanged. Reconnect older add-ons to store their catalogue configuration. Up to 600 entries per source are stored locally. Protocol reference: https://github.com/Stremio/stremio-addon-sdk/blob/master/docs/protocol.md . Live providers and iPhone UI not tested.
+
+## Episode diagnostics
+
+Series must expose real episode IDs in supported metadata; a missing episode list is reported instead of substituting the series ID. Movie fallback is retained. Season/episode labels, deduplication and separate missing-resource, malformed-response and empty-response messages are included. No additional provider or stream resolution route was enabled. Fixture tests are not live provider or Safari tests.

@@ -98,12 +98,50 @@ function diagnostic(report){
  if(c.format)bits.push(`${c.format} stream(s) have unsupported URLs or media formats`);
  if(c.unavailable)bits.push(`${c.unavailable} stream(s) have no direct URL`);
  if(c.restricted)bits.push(`${c.restricted} stream(s) excluded by content or data checks`);
- if(!report.total)return 'The source returned no streams for this episode.';
+ if(!report.total){
+ if(report.reason==='no-stream-resource')return 'No compatible stream resource is advertised for this episode.';
+ if(report.reason==='invalid-stream-response')return 'The stream endpoint did not return a valid streams array.';
+ if(report.reason==='empty-stream-response')return 'The stream endpoint returned an empty streams array for this episode.';
+ return 'No video sources were supplied for this episode.';
+ }
  return bits.length?bits.join(' · ')+(report.total>report.inspected?' · Only the first 100 entries were inspected.':''):'No supported direct MP4/HLS streams.';
 }
 function streams(xs,base){return classifyStreams(xs,base).choices}
-async function episodes(x){if(!resources(x.manifest,'meta',x.mediaType,x.remoteId))return [{id:x.remoteId,title:x.title}];const d=await json(route(x.base,'meta',x.mediaType,x.remoteId));if(!allowed(d.meta))throw Error('No supported title details.');const vs=array(d.meta.videos).filter(allowed).filter(v=>typeof v.id==='string').slice(0,300);return vs.length?vs.map(v=>({id:v.id,title:str(v.title??v.name)||`Episode ${v.episode??''}`,streams:streams(v.streams,x.base),streamReport:classifyStreams(v.streams,x.base)})):[{id:x.remoteId,title:x.title,streams:streams(d.meta.streams,x.base),streamReport:classifyStreams(d.meta.streams,x.base)}]}
-async function resolveDetailed(x,ep){const inline=ep.streamReport||{choices:[],counts:{torrent:0,unavailable:0,format:0,restricted:0,headers:0},total:0,inspected:0};if(inline.choices.length)return inline;if(!resources(x.manifest,'stream',x.mediaType,ep.id))return inline;const d=await json(route(x.base,'stream',x.mediaType,ep.id));const remote=classifyStreams(d.streams,x.base);if(!remote.total)return inline;return remote}
+const {episodes,resolveDetailed}=(function episodeLogic({allowed,array,str,resources,json,route,classifyStreams}){
+ function blank(){return {choices:[],counts:{torrent:0,unavailable:0,format:0,restricted:0,headers:0},total:0,inspected:0}}
+ async function episodes(x){
+  const hasMeta=resources(x.manifest,'meta',x.mediaType,x.remoteId);
+  if(!hasMeta){
+   if(x.mediaType==='series')throw Error('Episode information unavailable: this add-on does not advertise a compatible metadata resource for this series.');
+   return [{id:x.remoteId,title:x.title,streamReport:blank()}];
+  }
+  const d=await json(route(x.base,'meta',x.mediaType,x.remoteId));
+  if(!allowed(d?.meta))throw Error('Metadata unavailable or excluded by content checks.');
+  const vs=array(d.meta.videos).filter(allowed).filter(v=>typeof v.id==='string'&&v.id.trim()).slice(0,300);
+  const seen=new Set();
+  const eps=vs.filter(v=>{if(seen.has(v.id))return false;seen.add(v.id);return true}).map(v=>{
+   const numbered=Number.isInteger(v.season)&&Number.isInteger(v.episode)?'S'+String(v.season).padStart(2,'0')+' E'+String(v.episode).padStart(2,'0'):Number.isInteger(v.episode)?'Episode '+v.episode:'';
+   const name=str(v.title??v.name);
+   const report=classifyStreams(v.streams,x.base);
+   return {id:v.id,title:[numbered,name].filter(Boolean).join(' — ')||'Episode',streamReport:report,streams:report.choices};
+  });
+  if(eps.length)return eps;
+  if(x.mediaType==='series')throw Error('Episode information unavailable: the metadata response contains no supported episode IDs. A series ID is not an episode ID.');
+  const report=classifyStreams(d.meta.streams,x.base);
+  return [{id:x.remoteId,title:x.title,streamReport:report,streams:report.choices}];
+ }
+ async function resolveDetailed(x,ep){
+  if(!ep||typeof ep.id!=='string'||!ep.id.trim())throw Error('Select a valid episode first.');
+  const inline=ep.streamReport||blank();
+  if(inline.choices.length)return inline;
+  if(!resources(x.manifest,'stream',x.mediaType,ep.id))return {...inline,reason:'no-stream-resource'};
+  const d=await json(route(x.base,'stream',x.mediaType,ep.id));
+  if(!Array.isArray(d?.streams))return {...inline,reason:'invalid-stream-response'};
+  const remote=classifyStreams(d.streams,x.base);
+  return remote.total?remote:inline.total?inline:{...remote,reason:'empty-stream-response'};
+ }
+ return {episodes,resolveDetailed};
+})({allowed,array,str,resources,json,route,classifyStreams});
 async function resolve(x,ep){return (await resolveDetailed(x,ep)).choices}
 function feed(raw,base){const xs=Array.isArray(raw)?raw:raw?.items??raw?.results??raw?.data?.results;if(!Array.isArray(xs))throw Error('Expected an items or results array.');const out=[];for(const x of xs.slice(0,300)){if(!allowed(x)||torrentMarker(x)||typeof(x.title??x.name)!=='string')continue;const parts=array(x.episodes).length?x.episodes:[x];for(const p of parts.slice(0,100)){if(!allowed(p)||torrentMarker(p))continue;const url=typeof(p.url??p.videoUrl??p.streamUrl)==='string'?media(p.url??p.videoUrl??p.streamUrl,base):null;if(!url)continue;out.push({title:str(x.title??x.name),description:str(x.description),season:str(p.title===x.title?x.season:p.title??x.season)||'Video',url,playable:true,mode:'direct'});if(out.length>=500)return out}}return out}
 root.VaultStreaming={endpoint,media,json,addon,episodes,resolve,resolveDetailed,diagnostic,feed,streams,classifyStreams,catalogues,catalogPage,filterSpecs:filters.specs};

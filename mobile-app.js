@@ -62,7 +62,8 @@ async function bindEpisodes(x){
  const panel=$('#episode-picker'),video=$('#video');if(!panel||!video)return;
  try{
   const eps=await (x.mode==='seanime'?VaultSeanime.episodes(x):VaultStreaming.episodes(x));if(!panel.isConnected)return;
-  panel.innerHTML='<label for="epChoice">Episode</label><select id="epChoice">'+eps.map((v,i)=>`<option value="${i}">${e(v.title)}</option>`).join('')+'</select><button class="primary" id="loadStreams" type="button">Find video</button><div id="streamChoices" class="status" role="status"></div>';
+  if(!eps.length){panel.textContent='No supported episode information is available.';return}
+  panel.innerHTML='<label for="epChoice">'+(x.mediaType==='movie'?'Video':'Episode')+'</label><select id="epChoice">'+eps.map((v,i)=>`<option value="${i}">${e(v.title)}</option>`).join('')+'</select><button class="primary" id="loadStreams" type="button">Find video</button><div id="streamChoices" class="status" role="status"></div>';
   const load=$('#loadStreams'),select=$('#epChoice'),dest=$('#streamChoices');let request=0;
   function clearVideo(){video.pause();delete video.dataset.progressKey;video.removeAttribute('src');video.hidden=true;video.load();const status=$('#player-status');if(status)status.textContent=''}
   select.onchange=()=>{request++;load.disabled=false;dest.replaceChildren();dest.onclick=null;clearVideo()};
