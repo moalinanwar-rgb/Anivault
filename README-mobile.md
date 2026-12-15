@@ -1,6 +1,6 @@
-# AniVault 3.8 — HTTP-only Mobile Edition
+# AniVault 3.9 — HTTP-only Mobile Edition
 
-Safari on iPhone: open the GitHub Pages URL, then Share > Add to Home Screen. Look for BUILD 3.8. No laptop is necessary after deployment.
+Safari on iPhone: open the GitHub Pages URL, then Share > Add to Home Screen. Look for BUILD 3.9. No laptop is necessary after deployment.
 
 Focus: authorised, age-appropriate Stremio/Nuvio HTTP catalogue add-ons, direct MP4/M4V/HLS and compatible JSON feeds. Native scripts, torrent/P2P, magnet links, APKs, proxy headers and DRM bypass are unsupported. The metadata-only extension inspector is removed from the active interface; previous local data is retained. A restricted Seanime online-provider adapter supports reviewed, compiled-in modules only. Existing content and browser access restrictions remain.
 
@@ -31,3 +31,7 @@ Compatible authorised HTTP catalogue add-ons can connect even when initial title
 ## Episode diagnostics
 
 Series must expose real episode IDs in supported metadata; a missing episode list is reported instead of substituting the series ID. Movie fallback is retained. Season/episode labels, deduplication and separate missing-resource, malformed-response and empty-response messages are included. No additional provider or stream resolution route was enabled. Fixture tests are not live provider or Safari tests.
+
+## Mangayomi method adapter
+
+Extensions > Install original provider adds AniVault's bundled Orbital video via reviewed implementations of the documented getPopular, search, getDetail and getVideoList methods. No third-party code is executed. External repository providers are not installed. Uses the existing stream classifier and native video player. Tests exercise the adapter with a mock stream classifier; real Safari playback and live deployment are not verified. No additional network dependencies. Torrent/P2P blocking is unchanged.
