@@ -1,4 +1,4 @@
-# AniVault 3.3 — HTTP-only Mobile Edition
+# AniVault 3.4 — HTTP-only Mobile Edition
 
 Safari on iPhone: open the GitHub Pages URL, then Share > Add to Home Screen. Look for BUILD 3.2. No laptop is necessary after deployment.
 
@@ -11,3 +11,7 @@ Apple sample documentation: https://developer.apple.com/streaming/examples/
 ## Seanime adapter
 
 Based on the documented online-provider method contract (getSettings, search, findEpisodes, findEpisodeServer). Extensions > Install Seanime test adds a working provider example using Apple’s public HLS sample. It uses the same HTTP player and stream classifier as other sources. This is not the native Seanime JavaScript runtime: external manifests, code/payloadURI, browser scraping, custom headers, torrents and APKs are not executed. Additional authorised providers must be reviewed and compiled into the registry by a developer. No external provider compatibility or actual Safari playback has been verified. Documentation: https://seanime.gitbook.io/seanime-extensions/content-providers/online-streaming-provider
+
+## Anime metadata database
+
+Sources > Sync latest database reads the current cedya77 anime-offline-database JSONL release in chunks. If the release download is blocked by browser CORS, import the uncompressed JSONL file locally. It enriches existing titles only, using unique exact normalized title matches; duplicate titles are omitted. It stores matching metadata locally, not the entire database, and never uses IDs to resolve streams. Rerun sync after adding titles. Adult/explicit flags and tags are excluded where available. This is not a complete content-rating system. Data attribution: cedya77 (https://github.com/cedya77/anime-offline-database) and manami-project (https://github.com/manami-project/anime-offline-database), ODbL 1.0 / DbCL 1.0: https://github.com/cedya77/anime-offline-database/blob/main/LICENSE. The upstream dataset is not redistributed in this repository. Playback engine is unchanged.
