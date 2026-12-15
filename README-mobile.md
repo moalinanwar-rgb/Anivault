@@ -1,6 +1,6 @@
 # AniVault 4.0 — HTTP-only Mobile Edition
 
-Safari on iPhone: open the GitHub Pages URL, then Share > Add to Home Screen. Look for BUILD 4.0. No laptop is necessary after deployment.
+Safari on iPhone: open the GitHub Pages URL, then Share > Add to Home Screen. Look for BUILD 4.1. No laptop is necessary after deployment.
 
 Focus: authorised, age-appropriate Stremio/Nuvio HTTP catalogue add-ons, direct MP4/M4V/HLS and compatible JSON feeds. Native scripts, torrent/P2P, magnet links, APKs, proxy headers and DRM bypass are unsupported. The metadata-only extension inspector is removed from the active interface; previous local data is retained. A restricted Seanime online-provider adapter supports reviewed, compiled-in modules only. Existing content and browser access restrictions remain.
 
@@ -39,3 +39,7 @@ Extensions > Install original provider adds AniVault's bundled Orbital video via
 ## 4.0 library-first navigation
 
 Home, Browse, Library and Manage are the four tabs. Sources and Extensions are under Manage. Local storage keys and provider engines are unchanged. Manage > Extensions > Add a provider accepts individual HTTPS URLs. The exact built-in Orbital descriptor URL maps to compiled code. Unknown URLs enter a local-only review queue, are not fetched or executed, and are not automatically approved or submitted to a reviewer. No external provider is approved. Generated letter-based cover tiles are used rather than remote artwork. Registry logic and wiring checks are not browser or deployment tests.
+
+## 4.1 reviewed provider wrapper
+
+The installer and the Mangayomi-style adapter use the same bundled registry. It contains the existing Orbital original and the previously reviewed CC BY 3.0 Big Buck Bunny MP4. Select a reviewed provider in Manage > Extensions, then Check & add. Pending URLs can be rechecked after an approved registry update. Unreviewed URLs are never fetched or executed. No native Mangayomi runtime or arbitrary external JavaScript loader is included. No third-party anime source was approved. Tests cover the registry and bundled provider methods; live iPhone playback is not verified.

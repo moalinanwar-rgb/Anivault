@@ -1,0 +1,8 @@
+{
+  "id": "av-reviewed-bbb",
+  "name": "Big Buck Bunny — open animation",
+  "type": "reviewed-mangayomi-provider",
+  "version": "1.0.0",
+  "license": "CC BY 3.0",
+  "description": "Bundled reviewed provider descriptor. No executable code."
+}
