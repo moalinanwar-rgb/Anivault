@@ -1,0 +1,15 @@
+{
+  "name": "Orbital episode catalogue",
+  "api": {
+    "catalog": "catalogue.json",
+    "list": "library.titles",
+    "title": "display",
+    "id": "key",
+    "episodes": "episodes/{id}.json",
+    "episodeList": "chapters",
+    "episodeId": "key",
+    "streams": "streams/{episodeId}.json",
+    "streamList": "encodings",
+    "video": "location"
+  }
+}

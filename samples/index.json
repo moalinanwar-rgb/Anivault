@@ -1,0 +1,8 @@
+{
+  "name": "Orbital samples",
+  "items": [{"title":"Orbital","url":"../orbital.mp4","description":"AniVault’s original six-second playback test."}],
+  "extensions": [
+    {"name":"HTTP add-on","manifestUrl":"../stremio/manifest.json"},
+    {"name":"Multi-step video API","url":"api.json"}
+  ]
+}

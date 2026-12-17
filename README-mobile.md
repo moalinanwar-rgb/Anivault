@@ -1,12 +1,30 @@
-# AniVault 4.0 — HTTP-only Mobile Edition
+# AniVault 5.0
 
-Safari on iPhone: open the GitHub Pages URL, then Share > Add to Home Screen. Look for BUILD 4.2. No laptop is necessary after deployment.
+Open [Add a source](https://moalinanwar-rgb.github.io/Anivault/#connect) or use the button on Home or Manage. Paste the public URL and tap **Connect**. Tap **Use sample** and then **Connect** to try the bundled Orbital video. The same index links to a sample HTTP add-on and a multi-step API.
 
-Focus: authorised, age-appropriate Stremio/Nuvio HTTP catalogue add-ons, direct MP4/M4V/HLS and compatible JSON feeds. Native scripts, torrent/P2P, magnet links, APKs, proxy headers and DRM bypass are unsupported. The metadata-only extension inspector is removed from the active interface; previous local data is retained. A restricted Seanime online-provider adapter supports reviewed, compiled-in modules only. Existing content and browser access restrictions remain.
+- Direct HTTPS MP4, M4V, MOV, WebM and HLS links open in the native video player. Actual playback depends on your browser, the codec and the server. Direct links are added before playback is tested. Extensionless video endpoints must be browser-readable and supply a supported MIME type.
+- M3U playlists and JSON feeds may contain relative media links. Episodes and alternative qualities stay grouped when supplied together. Check **Manage → Sources** to refresh, disable or remove an imported feed.
+- Public GitHub and GitLab repo or folder links list candidate JSON and playlist files and can import video files directly. Select a file to check it. A raw URL works on any host that allows browser access. A repository full of source code needs a running service.
+- JSON indexes can point to other feeds and manifests. Select an entry to request it. For Stremio or compatible Nuvio manifests use HTTPS or a stremio:// link. Searchable catalogues appear under **Browse → Remote catalogue**. Stream-only add-ons require an exact movie or episode ID. Only compatible direct video results reach the player.
+- Built-in providers are still available under **Manage → Extensions**. Previous review queue links are available on the new connection screen until used or removed. External JavaScript, TypeScript, APKs and native extensions are never launched by the importer.
 
-In Extensions, use Test HLS (Apple Developer's public Bip Bop example) or Test MP4 (original bundled video) to check player functionality independently. The actual remote provider, browser playback and GitHub Pages deployment are not guaranteed by unit tests. The new player includes episode request invalidation, duplicate stream removal, retry, fullscreen, native media error messages, validated progress and versioned cache assets.
+## Custom GET APIs
 
-Apple sample documentation: https://developer.apple.com/streaming/examples/
+Try the catalogue link first. For a different JSON schema open **API settings**. Supply the dot path to the title list, then fields relative to each title. For a separate episode or stream request, enter the same-origin route with {id} for the title and {episodeId} for the episode. Each placeholder is URL-encoded. The video field is relative to a stream row when a stream list is supplied. Leave unused settings empty. Paste a new link before entering the settings, since changing the link clears them.
+
+A data-only extension can publish the same settings under an api object. See [the descriptor](samples/api.json), [catalogue](samples/catalogue.json), [episode list](samples/episodes/orbital.json) and [stream list](samples/streams/one.json). The examples resolve relative to the document or endpoint serving each response.
+
+## Limits and privacy
+
+Use only age-appropriate media you have permission to access. Explicit flags and common restricted labels are filtered. Unlabelled content cannot be reliably rated. Torrent and P2P inputs, custom headers, protected player workflows and remote code execution are unsupported. There is no server proxy. CORS, authentication, server rate limits and expiring URLs can prevent loading. Do not paste secrets. Source URLs, settings, video links and viewing progress can persist in this browser's local storage. The catalogue export omits link and API settings.
+
+Source checks have a 15-second timeout per request. The initial data limit is 4 MB, with 2 MB for follow-up JSON requests. The importer limits large collections to 500 rows or about 1.5 million characters. Repository listings are bounded and can be incomplete. Use a specific file link if necessary. Run the offline test suite with Node 22 or newer using the command below.
+
+    node --test tests/sources.test.cjs
+
+## Earlier releases
+
+These notes describe the earlier builds. The connection screen and stream-only support above replace the earlier installer and review workflow.
 
 ## Seanime adapter
 
