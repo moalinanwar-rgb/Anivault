@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 1,
+  "id": "caminandes",
+  "familyID": "caminandes",
+  "name": "Caminandes",
+  "version": "1.0.0",
+  "contentType": "video",
+  "language": "en",
+  "status": "active",
+  "contentRating": "general",
+  "attribution": {
+    "author": "Blender Foundation",
+    "website": "https://commons.wikimedia.org/wiki/Category:Caminandes:_Llamigos"
+  },
+  "authorization": {
+    "basis": "public-media-links",
+    "note": "Files are linked at the source. Attribution and individual licence information are given on the linked file pages.",
+    "evidenceURL": "https://commons.wikimedia.org/wiki/Category:Caminandes:_Llamigos"
+  },
+  "allowedHosts": [
+    "moalinanwar-rgb.github.io",
+    "commons.wikimedia.org",
+    "upload.wikimedia.org"
+  ],
+  "capabilities": [
+    "discovery",
+    "search",
+    "streams"
+  ],
+  "limits": {
+    "timeoutMilliseconds": 12000,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 1048576
+  },
+  "operations": {
+    "discovery": {
+      "sections": [
+        {
+          "id": "all",
+          "title": "Blender shorts",
+          "request": {
+            "method": "GET",
+            "urlTemplate": "https://moalinanwar-rgb.github.io/Anivault/source-data/caminandes.json",
+            "headers": {
+              "Accept": "application/json"
+            }
+          },
+          "response": {
+            "format": "json"
+          },
+          "items": {
+            "collection": "titles",
+            "fields": {
+              "sourceID": {
+                "path": "file"
+              },
+              "title": {
+                "path": "title"
+              },
+              "synopsis": {
+                "path": "credit"
+              },
+              "creditURL": {
+                "path": "creditURL"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "search": {
+      "request": {
+        "method": "GET",
+        "urlTemplate": "https://moalinanwar-rgb.github.io/Anivault/source-data/caminandes.json",
+        "headers": {
+          "Accept": "application/json"
+        }
+      },
+      "response": {
+        "format": "json"
+      },
+      "items": {
+        "collection": "titles",
+        "fields": {
+          "sourceID": {
+            "path": "file"
+          },
+          "title": {
+            "path": "title"
+          },
+          "synopsis": {
+            "path": "credit"
+          },
+          "creditURL": {
+            "path": "creditURL"
+          }
+        }
+      },
+      "localFilter": true
+    },
+    "streams": {
+      "finalMediaPolicy": "public-https",
+      "steps": [
+        {
+          "request": {
+            "method": "GET",
+            "urlTemplate": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&prop=imageinfo&iiprop=url&origin=*&titles=File:{titleID}",
+            "headers": {
+              "Accept": "application/json"
+            }
+          },
+          "response": {
+            "format": "json"
+          },
+          "extract": {
+            "collection": "query.pages[0].imageinfo[*]",
+            "fields": {
+              "url": {
+                "path": "url"
+              },
+              "qualityLabel": {
+                "literal": "WebM · Commons API"
+              }
+            }
+          }
+        }
+      ],
+      "fallback": {
+        "request": {
+          "method": "GET",
+          "urlTemplate": "https://moalinanwar-rgb.github.io/Anivault/source-data/caminandes.json",
+          "headers": {
+            "Accept": "application/json"
+          }
+        },
+        "response": {
+          "format": "json"
+        },
+        "extract": {
+          "collection": "$",
+          "fields": {
+            "url": {
+              "path": "original"
+            },
+            "qualityLabel": {
+              "literal": "WebM · direct"
+            }
+          },
+          "select": {
+            "collection": "titles",
+            "matches": [
+              {
+                "paths": [
+                  "file"
+                ],
+                "context": "titleID",
+                "comparison": "string"
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "requiredEngineFeatures": [
+    "typed-graph-context-v1"
+  ]
+}

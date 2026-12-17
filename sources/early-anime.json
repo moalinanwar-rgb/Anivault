@@ -1,0 +1,233 @@
+{
+  "schemaVersion": 1,
+  "id": "early-anime",
+  "familyID": "early-anime",
+  "name": "Early Japanese animation",
+  "version": "1.0.0",
+  "contentType": "video",
+  "language": "en",
+  "status": "active",
+  "contentRating": "general",
+  "attribution": {
+    "author": "Japanese film-makers credited per film",
+    "website": "https://moalinanwar-rgb.github.io/Anivault/source-data/early.html"
+  },
+  "authorization": {
+    "basis": "public-media-links",
+    "note": "Files are linked at the source. Attribution and individual licence information are given on the linked file pages.",
+    "evidenceURL": "https://moalinanwar-rgb.github.io/Anivault/source-data/early.html"
+  },
+  "allowedHosts": [
+    "moalinanwar-rgb.github.io",
+    "upload.wikimedia.org"
+  ],
+  "capabilities": [
+    "discovery",
+    "search",
+    "details",
+    "episodes",
+    "streams"
+  ],
+  "limits": {
+    "timeoutMilliseconds": 12000,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 1048576
+  },
+  "operations": {
+    "discovery": {
+      "sections": [
+        {
+          "id": "all",
+          "title": "Early Japanese animation",
+          "semantic": "collection",
+          "request": {
+            "method": "GET",
+            "urlTemplate": "https://moalinanwar-rgb.github.io/Anivault/source-data/early.html",
+            "headers": {
+              "Accept": "text/html"
+            }
+          },
+          "response": {
+            "format": "html"
+          },
+          "items": {
+            "collection": "#list-items .film",
+            "fields": {
+              "sourceID": {
+                "part": "attr",
+                "attr": "data-id",
+                "transforms": [
+                  {
+                    "op": "removePrefix",
+                    "value": "film-"
+                  }
+                ]
+              },
+              "title": {
+                "selector": "h2",
+                "part": "text",
+                "transforms": [
+                  {
+                    "op": "trim"
+                  }
+                ]
+              },
+              "synopsis": {
+                "selector": "p",
+                "part": "text"
+              },
+              "creditURL": {
+                "selector": "a",
+                "part": "attr",
+                "attr": "href"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "search": {
+      "request": {
+        "method": "GET",
+        "urlTemplate": "https://moalinanwar-rgb.github.io/Anivault/source-data/early.html",
+        "headers": {
+          "Accept": "text/html"
+        }
+      },
+      "response": {
+        "format": "html"
+      },
+      "items": {
+        "collection": "#list-items .film",
+        "fields": {
+          "sourceID": {
+            "part": "attr",
+            "attr": "data-id",
+            "transforms": [
+              {
+                "op": "removePrefix",
+                "value": "film-"
+              }
+            ]
+          },
+          "title": {
+            "selector": "h2",
+            "part": "text",
+            "transforms": [
+              {
+                "op": "trim"
+              }
+            ]
+          },
+          "synopsis": {
+            "selector": "p",
+            "part": "text"
+          },
+          "creditURL": {
+            "selector": "a",
+            "part": "attr",
+            "attr": "href"
+          }
+        }
+      },
+      "localFilter": true
+    },
+    "details": {
+      "request": {
+        "method": "GET",
+        "urlTemplate": "https://moalinanwar-rgb.github.io/Anivault/source-data/early/{titleID}.json",
+        "headers": {
+          "Accept": "application/json"
+        }
+      },
+      "response": {
+        "format": "json"
+      },
+      "extract": {
+        "sharedID": {
+          "path": "id"
+        },
+        "title": {
+          "path": "title"
+        }
+      }
+    },
+    "episodes": {
+      "request": {
+        "method": "GET",
+        "urlTemplate": "https://moalinanwar-rgb.github.io/Anivault/source-data/early/{sharedID}.json",
+        "headers": {
+          "Accept": "application/json"
+        }
+      },
+      "response": {
+        "format": "json-wrapped-html",
+        "unwrapPath": "result"
+      },
+      "extract": {
+        "collection": ".episodes li",
+        "fields": {
+          "episodeID": {
+            "part": "attr",
+            "attr": "data-id"
+          },
+          "title": {
+            "part": "text"
+          },
+          "episodeNumber": {
+            "part": "attr",
+            "attr": "data-num",
+            "transforms": [
+              {
+                "op": "firstInteger"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "streams": {
+      "finalMediaPolicy": "public-https",
+      "steps": [
+        {
+          "request": {
+            "method": "GET",
+            "urlTemplate": "https://moalinanwar-rgb.github.io/Anivault/source-data/films.json",
+            "headers": {
+              "Accept": "application/json"
+            }
+          },
+          "response": {
+            "format": "json"
+          },
+          "extract": {
+            "select": {
+              "collection": "films",
+              "matches": [
+                {
+                  "paths": [
+                    "id"
+                  ],
+                  "context": "episodeID",
+                  "comparison": "string"
+                }
+              ]
+            },
+            "collection": "media[*]",
+            "fields": {
+              "url": {
+                "path": "url"
+              },
+              "qualityLabel": {
+                "path": "label"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "requiredEngineFeatures": [
+    "typed-graph-context-v1"
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "name": "AniVault source directory",
+  "extensions": [
+    {
+      "name": "Early Japanese animation",
+      "url": "early-anime.json"
+    },
+    {
+      "name": "Caminandes",
+      "url": "caminandes.json"
+    },
+    {
+      "name": "Anime! on TMS",
+      "url": "../extensions/tms.json"
+    },
+    {
+      "name": "Wikimedia Commons",
+      "url": "../extensions/commons.json"
+    },
+    {
+      "name": "MediaElement sample repo",
+      "url": "https://github.com/mediaelement/mediaelement-files"
+    },
+    {
+      "name": "Studio Ghibli · catalogue only",
+      "url": "https://ghibliapi.vercel.app/films"
+    },
+    {
+      "name": "Orbital HTTP add-on",
+      "url": "../stremio/manifest.json"
+    }
+  ]
+}

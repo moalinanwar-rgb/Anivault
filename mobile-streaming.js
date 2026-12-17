@@ -10,7 +10,7 @@ const restricted=s=>typeof s==='string'&&/(?:^|[^a-z0-9])(?:hentai|hanime|porn\w
 function allowed(x){
  if(!x||typeof x!=='object')return false;
  if(['adult','isAdult','is_adult','nsfw','isNsfw','isNSFW','is_nsfw','explicit','isExplicit','isAdultContent','isR18','r18'].some(k=>x[k]&&!['false','0'].includes(x[k])))return false;
- return ![x.name,x.title,x.type,x.rating,x.ageRating,x.certification,x.genre,...array(x.genres),...array(x.tags)].some(restricted)
+ return ![x.name,x.title,x.type,x.rating,x.ageRating,x.contentRating,x.certification,x.genre,...array(x.genres),...array(x.tags)].some(restricted)
   && !/^(?:R18|18|TV-MA|NC-17|X|RX)$/i.test(String(x.ageRating??x.certification??x.rating??'')) && !(Number(x.minimumAge)>=18);
 }
 function endpoint(url){
@@ -32,19 +32,19 @@ function media(url,base,contentType=''){
   return video||mime&&!/\.(?:js|ts|apk|exe|html?|json|zip)$/i.test(u.pathname)?u.href:null;
  }catch{return null}
 }
-async function readSource(url,{limit=2e6,signal}={}){
+async function readSource(url,{limit=2e6,signal,timeout=15000,html=false,strict=false,accept}={}){
  const u=endpoint(url),controller=new AbortController();
- const cancel=()=>controller.abort(),timer=setTimeout(cancel,15000);
+ const cancel=()=>controller.abort(),timer=setTimeout(cancel,timeout);
  if(signal?.aborted)cancel();
  signal?.addEventListener('abort',cancel,{once:true});
  let reader;
  try{
-  const r=await fetch(u.href,{credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal,cache:'no-store'});
+  const r=await fetch(u.href,{credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal,cache:'no-store',redirect:strict?'error':'follow',headers:accept?{Accept:accept}:{}});
   if(!r.ok)throw Error('Source returned HTTP '+r.status+(r.status===401||r.status===403?'. Check access or request limits.':'.'));
   const base=endpoint(r.url||u.href).href;
   const type=(r.headers?.get('content-type')||'').split(';')[0].trim().toLowerCase();
   if(torrentMarker({mimeType:type}))throw Error('Torrent and P2P links are blocked.');
-  if(/javascript|typescript|text\/html|application\/zip|android\.package/.test(type))throw Error('This link serves a webpage or software. Paste a JSON endpoint, playlist or video URL.');
+  if((!html&&type==='text/html')||/javascript|typescript|application\/zip|android\.package/.test(type))throw Error('This link serves a webpage or software. Paste a JSON endpoint, playlist or video URL.');
   if(type.startsWith('video/')&&media(base,location.href,type)){
    await r.body?.cancel?.();
    return {base,type,video:true};
@@ -69,7 +69,7 @@ async function readSource(url,{limit=2e6,signal}={}){
   }
   return {base,type,body:body.trim()};
  }catch(err){
-  if(controller.signal.aborted)throw Error(signal?.aborted?'Request cancelled.':'Source timed out after 15 seconds.');
+  if(controller.signal.aborted)throw Error(signal?.aborted?'Request cancelled.':'Source timed out after '+timeout/1000+' seconds.');
   if(err instanceof TypeError)throw Error('Cannot reach this source. Check the URL, connection and browser access (CORS).');
   throw err;
  }finally{

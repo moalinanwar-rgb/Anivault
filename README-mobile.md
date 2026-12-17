@@ -1,4 +1,29 @@
-# AniVault 5.0
+# AniVault 5.1
+
+Open [the source directory](https://moalinanwar-rgb.github.io/Anivault/#connect) to choose a source. Alternatively paste the [directory URL](https://moalinanwar-rgb.github.io/Anivault/sources/index.json) or paste a version 1 video connector as JSON into the source field. Choosing a source adds it to your local collection. No provider is installed on every device by default.
+
+| Source | What it supplies |
+| --- | --- |
+| [Early Japanese animation](sources/early-anime.json) | Five Japanese short films linked to Wikimedia Commons. [Film credits](source-data/early.html) |
+| [Caminandes](sources/caminandes.json) | Two Blender shorts with Wikimedia file lookup. [Credits and original links](source-data/caminandes.json) |
+| [Anime! on TMS](extensions/tms.json) | Seven English-language YouTube playlists from the earlier AniVault registry. YouTube controls playback and regional availability. |
+| [Wikimedia Commons](extensions/commons.json) | Caminandes 3 via a direct WebM link |
+| [MediaElement](https://github.com/mediaelement/mediaelement-files) | Test clips in MP4 and WebM |
+| [Studio Ghibli films](https://ghibliapi.vercel.app/films) | Catalogue data only |
+| [Orbital](stremio/manifest.json) | Local HTTP add-on for testing |
+
+### Connector support
+
+The two JSON files in **sources** demonstrate the supported subset of version 1 video operations. The reader accepts discovery sections, optional search, page numbers, details, episodes, sub and dub choices, context extraction and matching, and direct streams. GET requests can read JSON, inert HTML using standard CSS selectors, and HTML inside a JSON field. Field rules support dot paths, numeric indexes, a trailing [*], literal values, simple text transforms and fallbacks. Use absolute request URLs for pasted documents. Requests in linked documents can be relative to that document.
+
+Request and media URLs are checked against allowedHosts. Request redirects are rejected and cross-origin responses must permit the browser to read them. Use only trusted connectors. The app cannot verify provider statements or enforce host checks inside a native HLS player. No arbitrary scripts, browser identity overrides, proxy headers, custom selector dialects or external subtitle tracks are installed. The connector ID and an authorisation field are descriptive data, not proof of permission.
+
+Run all offline tests with Node 22 or newer.
+
+    node --test tests/*.cjs
+
+## Using the link importer
+
 
 Open [Add a source](https://moalinanwar-rgb.github.io/Anivault/#connect) or use the button on Home or Manage. Paste the public URL and tap **Connect**. Tap **Use sample** and then **Connect** to try the bundled Orbital video. The same index links to a sample HTTP add-on and a multi-step API.
 

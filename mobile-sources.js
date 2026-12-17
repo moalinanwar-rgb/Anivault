@@ -320,7 +320,11 @@
    if(!/\.(?:json|m3u8?|mp4|m4v|webm|mov)$/i.test(p)||/(?:^|\/)(?:package(?:-lock)?|tsconfig|composer|vercel|jsconfig|deno)\.json$/i.test(p))continue;
    try{
     const raw=normalize(rawBase+p.split('/').map(encodeURIComponent).join('/'));
-    if(S.media(raw,rawBase))videos.push(direct(raw).items[0]);
+    if(S.media(raw,rawBase)){
+     const video=direct(raw).items[0];
+     video.title+=' · '+p.split('.').pop().toUpperCase();
+     videos.push(video);
+    }
     else links.push({name:p.slice(folder.length,folder.length+220),url:raw});
    }catch{}
   }
@@ -343,7 +347,19 @@
   return {...parseFeed({name:manifest.name,items:[{title:id,streams:report.choices}]},base),kind:'Add-on video'};
  }
  async function connect(input,mapping={},signal){
+  if(typeof input==='string'&&input.trim().startsWith('{')){
+   if(input.length>240000)throw Error('Pasted connector exceeds 240,000 characters.');
+   const raw=parseJSON(input);
+   errorIfBlocked(raw);
+   const base=new URL('./',location.href).href;
+   const legacy=root.VaultLibrary?.legacy(raw,base);
+   if(legacy)return {...legacy,url:undefined};
+   const result=await root.VaultOperations.connect(raw,base,signal);
+   return {...result,collectionId:'inline-'+raw.id};
+  }
   const url=normalize(input),u=new URL(url),config=options(mapping);
+  const wiki=root.VaultLibrary?.fileQuery(url);
+  if(wiki)return {...await connect(wiki,{},signal),url};
   const base=new URL('./',location.href).href;
   const provider=root.VaultProviderRegistry?.approved(base).find(p=>p.url===url);
   if(provider)return {...await root.VaultMangayomi.collection(provider.id,base),collectionId:provider.collection,kind:'Built-in provider',url};
@@ -356,6 +372,9 @@
   if(/^#EXTM3U/i.test(reply.body)||/\.m3u$/i.test(u.pathname))return {...playlist(reply.body,origin),url};
   const raw=parseJSON(reply.body);
   errorIfBlocked(raw);
+  if(record(raw)&&raw.operations)return {...await root.VaultOperations.connect(raw,origin,signal),url};
+  const special=root.VaultLibrary?.legacy(raw,url)||root.VaultLibrary?.commons(raw,url)||root.VaultLibrary?.metadata(raw,url);
+  if(special)return special;
   if(record(raw)&&Array.isArray(raw.resources)&&typeof raw.id==='string'){
    if(raw.behaviorHints?.configurationRequired)throw Error('This add-on requires configuration. Paste its configured manifest link.');
    if(!S.catalogues(raw).length)return {...streamLookup(raw,origin),url};

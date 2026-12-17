@@ -15,15 +15,17 @@
  const uid=()=>crypto.randomUUID?.()??String(Date.now())+Math.random();
  function panel(e,queue){
   return '<div class="connect-page"><a href="#manage" class="text-link">‹ Manage</a>'+
-   '<h1>Add a source</h1><p>Paste a video, API, playlist, add-on or repository link. AniVault will check what it can open.</p>'+
+   '<h1>Add a source</h1><p>Paste a link or connector JSON, or choose a source below.</p>'+
    '<section class="panel connect-panel"><form id="link-form">'+
-   '<label for="source-link">Source link</label><div class="url-wrap">'+icon('link')+'<input required type="text" inputmode="url" id="source-link" maxlength="8192" '+attr+' placeholder="https://…"></div>'+
+   '<label for="source-link">Source link</label><div class="url-wrap">'+icon('link')+'<textarea required rows="1" id="source-link" maxlength="240000" '+attr+' placeholder="https://… or paste JSON"></textarea></div>'+
    '<button class="primary" id="connect-link" type="submit">Connect '+icon('arrow')+'</button>'+
    '<p class="hint">Use age-appropriate sources you have permission to watch. Links are saved on this device. Leave out passwords and private keys.</p>'+
    '<details id="api-settings"><summary>API settings <small>Optional</small></summary><p>For custom JSON APIs, fill in only the fields that differ. Use dot paths and same-site GET routes. {id} is the title ID and {episodeId} is the selected episode ID.</p><div class="map-fields">'+
    fields.map(([k,name,placeholder])=>'<label>'+name+'<input name="'+k+'" placeholder="'+placeholder+'" '+attr+' maxlength="2000"></label>').join('')+
    '</div><button id="reset-api" type="button">Clear settings</button></details></form>'+
    '<div id="connect-result" role="status" aria-live="polite"></div><div id="link-actions"></div></section>'+
+   '<div class="row spread"><h2>Source directory</h2><a class="text-link" href="./sources/index.json" target="_blank" rel="noopener">View JSON ↗</a></div>'+
+   '<div class="directory">'+VaultLibrary.directory.map(([name,note,url,kind],i)=>'<button type="button" data-source="'+i+'"><span><small>'+e(kind)+'</small><b>'+e(name)+'</b><span>'+e(note)+'</span></span>'+icon('arrow')+'</button>').join('')+'</div>'+
    '<div class="row spread"><h2>Try a sample link</h2><button type="button" class="text-link" id="sample-link">Use sample '+icon('arrow')+'</button></div>'+
    '<p>Open the bundled Orbital collection to test playback and browse an example add-on.</p>'+
    '<details class="help"><summary>Which links work?</summary><p>Direct MP4, M4V, MOV, WebM and HLS video, M3U playlists, JSON feeds and compatible Stremio or Nuvio add-ons. Format support depends on your browser.</p>'+
@@ -121,10 +123,18 @@
    if(hasData&&save){
     const {col,updated}=install(state,result,persist);
     if(result.url)forget(result.url);
-    const one=count===1?col.items[0]:null;
+    const one=count===1&&col.items[0].playable?col.items[0]:null;
     status.innerHTML='<strong>'+icon('check')+e(updated?'Updated':'Added')+' · '+e(result.name)+'</strong><small>'+e(result.kind)+' · '+(count?count+(count===1?' title':' titles'):'Search in Browse')+'</small>';
     if(storageError())status.append(' Storage is full or unavailable. Changes may only last this session.');
     actions.innerHTML='<div class="row">'+(one?'<a class="button primary" href="#player/'+e(one.id)+'">'+(one.mode==='direct'?'Open video':'Choose video')+'</a>':'')+'<a href="#explore" class="button '+(one?'':'primary')+'">Browse</a><a class="text-link" href="#sources">My sources</a></div>';
+    if(count>1&&count<=10){
+     const list=document.createElement('div');list.className='imported-titles';
+     for(const item of col.items.slice(0,10)){
+      const a=document.createElement('a');a.className='text-link';a.href=(item.playable?'#player/':'#detail/')+item.id;
+      a.textContent=item.title+' ›';list.append(a);
+     }
+     actions.append(list);
+    }
    }else explain(result.name+(result.lookup?' · This add-on needs a movie or episode ID.':''));
    if(result.notice){const p=document.createElement('p');p.textContent=result.notice;actions.append(p)}
    if(result.lookup)lookup(result,parent);
@@ -155,6 +165,13 @@
    const config=Object.fromEntries(new FormData(form));
    run(()=>VaultSources.connect(input.value,config,controller.signal));
   };
+  input.onkeydown=ev=>{if(ev.key==='Enter'&&!ev.shiftKey&&!input.value.trim().startsWith('{')){ev.preventDefault();form.requestSubmit()}};
+  document.querySelectorAll('[data-source]').forEach(button=>button.onclick=()=>{
+   const entry=VaultLibrary.directory[Number(button.dataset.source)];
+   load(new URL(entry[2],location.href).href);
+   form.requestSubmit();
+   form.scrollIntoView({block:'start'});
+  });
   $('#reset-api').onclick=()=>load(input.value);
   $('#sample-link').onclick=()=>{load(new URL('./samples/index.json',location.href).href);input.focus()};
   document.querySelectorAll('[data-queued]').forEach(b=>b.onclick=()=>{load(queue[Number(b.dataset.queued)]);input.focus()});

@@ -1,0 +1,49 @@
+{
+  "films": [
+    {
+      "id": "urashima",
+      "media": [
+        {
+          "label": "Original WebM",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/f/fe/Urashima_Tar%C5%8D_%281931%29.webm"
+        }
+      ]
+    },
+    {
+      "id": "circus",
+      "media": [
+        {
+          "label": "Original WebM",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/c/cc/At_The_Circus_%281931%29.webm"
+        }
+      ]
+    },
+    {
+      "id": "spring",
+      "media": [
+        {
+          "label": "Original WebM",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/4/46/Spring_Song_%281931%29.webm"
+        }
+      ]
+    },
+    {
+      "id": "kobu",
+      "media": [
+        {
+          "label": "Original WebM",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/3/32/Kobu-tori_Jiisan_%281929%29.webm"
+        }
+      ]
+    },
+    {
+      "id": "sword",
+      "media": [
+        {
+          "label": "Original WebM",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/b/bf/Kouichi_Jun%27ichi_-_Namakura_Gatana_%281917%29_-_4-minute_restored_version.webm"
+        }
+      ]
+    }
+  ]
+}
